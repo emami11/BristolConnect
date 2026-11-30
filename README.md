@@ -55,14 +55,27 @@ This module is intended to provide functionality for reporting issues within the
 
 Its implementation details and completed features will be documented after the team reviews the module's source code.
 
-### 3. Waste Disposal Finder
+### 3. Bin Collections and Recycling
 
 **Developer:** Moses
-**Status:** Awaiting integration
+**Status:** Implemented and unit-tested; awaiting integration (branch `feature/waste-disposal-finder`)
 
-This module is intended to help users locate waste disposal services in Bristol.
+This module tells Bristol households which bins go out and when, reminds them the evening before, and helps them recycle correctly.
 
-Its implemented features will be documented once the module is available in the shared repository.
+**Implemented features:**
+
+- Household set-up by postcode, checked against Bristol City Council (postcodes.io).
+- "Tonight" card with a countdown to the 6am deadline and an "I've put them out" tick.
+- Coming-up timeline and month calendar, including Christmas and New Year date changes.
+- Evening reminder notifications (WorkManager), with a hot-weather warning when crews may start at 5am (Open-Meteo).
+- Missed-collection report that checks the 5pm-to-5pm reporting window, with optional photo and GPS location (stored with Room).
+- "Which bin?" barcode scanner (ML Kit) and product lookup (Open Food Facts), plus an A-Z guide of 48 items.
+- Recycling centre map (OpenStreetMap) with today's opening status, directions, booking and phone.
+- Home-screen widget and a three-step welcome walkthrough.
+
+All module code lives in `com.example.britstolconnect.bins`. The rest of the app opens the whole feature with one call: `BinsFeature()`.
+
+**Tests:** 76 unit tests across 14 test classes in `app/src/test/java/com/example/britstolconnect/bins/`.
 
 ## Technology Stack
 
