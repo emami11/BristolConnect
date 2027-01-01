@@ -49,11 +49,25 @@ Facility information is currently stored in a local Kotlin repository.
 ### 2. Report an Issue
 
 **Developer:** Tomisin
-**Status:** Awaiting integration
+**Status:** Implemented, unit-tested and integrated
 
-This module is intended to provide functionality for reporting issues within the local community.
+This module lets residents report problems in their area, such as potholes, litter, damaged streetlights and graffiti, and follow what happens to them. Reports are saved on the device and are not sent to Bristol City Council.
 
-Its implementation details and completed features will be documented after the team reviews the module's source code.
+**Implemented features:**
+
+- Two-step report form with an error message under each missing field.
+- Optional photo from the camera or gallery.
+- Location from GPS, a pin on a map (OpenStreetMap) or a typed address. GPS and map positions are turned into a street address when there is internet.
+- "My Reports" list with search and status filters.
+- Report details with a progress timeline, a Google Maps link and delete.
+- "Manage reports (demo)" screen that moves a report through Submitted, In Progress and Resolved.
+- Notification when a report's status changes.
+
+All module code lives in `com.example.britstolconnect.features.report`. The rest of the app opens it with one call: `ProblemReportNavigation()`.
+
+**Tests:** 12 unit tests in `ReportLogicTest`.
+
+**Limitations:** there is no online server or staff login, so the "Manage reports" screen is for demonstration only.
 
 ### 3. Bin Collections and Recycling
 
@@ -164,7 +178,7 @@ Pull requests will be used to review and combine completed work.
 - [x] Facility details and external directions implemented
 - [x] Local Services Finder unit tests added
 - [x] Feature branch uploaded to GitHub
-- [ ] Issue reporting module integrated
+- [x] Issue reporting module integrated
 - [ ] Waste disposal module integrated
 - [ ] Shared application navigation implemented
 - [ ] Combined application integration tested
