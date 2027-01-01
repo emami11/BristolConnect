@@ -1,4 +1,4 @@
-﻿
+
 package com.example.britstolconnect.features.report.data
 
 import com.example.britstolconnect.features.report.model.ProblemReport
@@ -17,10 +17,10 @@ class ReportRepository(
         return reportDao.insertReport(report)
     }
 
-    suspend fun getReportById(
+    fun observeReport(
         reportId: Long
-    ): ProblemReport? {
-        return reportDao.getReportById(reportId)
+    ): Flow<ProblemReport?> {
+        return reportDao.observeReport(reportId)
     }
 
     suspend fun updateReportStatus(

@@ -1,4 +1,4 @@
-﻿
+
 package com.example.britstolconnect.features.report.viewmodel
 
 import android.app.Application
@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.britstolconnect.features.report.data.ReportDatabase
 import com.example.britstolconnect.features.report.data.ReportRepository
 import com.example.britstolconnect.features.report.model.ProblemReport
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -69,15 +70,9 @@ class ReportViewModel(
         }
     }
 
-
-    fun getReportById(
-        reportId: Long
-    ): kotlinx.coroutines.flow.Flow<ProblemReport?> {
-        return kotlinx.coroutines.flow.flow {
-            emit(repository.getReportById(reportId))
-        }
-    }
-
-
+    // Watch a single report for the details screen
+    fun observeReport(reportId: Long): Flow<ProblemReport?> =
+        repository.observeReport(reportId)
 }
+
 
