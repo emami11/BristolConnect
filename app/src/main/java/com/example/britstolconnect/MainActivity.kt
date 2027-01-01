@@ -2,6 +2,7 @@ package com.example.britstolconnect
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,12 +27,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+import com.example.bristolconnect.localservices.FacilityListScreen
 import com.example.britstolconnect.bins.BinsFeature
 import com.example.britstolconnect.features.report.navigation.ProblemReportNavigation
+import com.example.britstolconnect.ui.theme.BritstolConnectTheme
 
 private enum class AppPage {
     HOME,
     BINS,
+    LOCAL_SERVICES,
     COMMUNITY_REPORTS
 }
 
@@ -48,6 +54,12 @@ class MainActivity : ComponentActivity() {
 private fun BristolConnectApp() {
     var currentPage by remember {
         mutableStateOf(AppPage.HOME)
+    }
+
+    // The phone's back button returns to the home menu instead of closing the app. Each feature
+    // handles Back on its own inner screens first.
+    BackHandler(enabled = currentPage != AppPage.HOME) {
+        currentPage = AppPage.HOME
     }
 
     when (currentPage) {
@@ -83,6 +95,17 @@ private fun BristolConnectApp() {
 
                 OutlinedButton(
                     onClick = {
+                        currentPage = AppPage.LOCAL_SERVICES
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Local Services Finder")
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedButton(
+                    onClick = {
                         currentPage = AppPage.COMMUNITY_REPORTS
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -93,17 +116,29 @@ private fun BristolConnectApp() {
         }
 
         AppPage.BINS -> {
-            Column(modifier = Modifier.fillMaxSize()) {
-                OutlinedButton(
-                    onClick = {
-                        currentPage = AppPage.HOME
-                    },
-                    modifier = Modifier.padding(8.dp)
-                ) {
-                    Text("Back to Home")
-                }
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+            ) {
+                BackToHomeButton { currentPage = AppPage.HOME }
 
                 BinsFeature()
+            }
+        }
+
+        AppPage.LOCAL_SERVICES -> {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+            ) {
+                BackToHomeButton { currentPage = AppPage.HOME }
+
+                // This feature is designed with a dark look.
+                BritstolConnectTheme(darkTheme = true, dynamicColor = false) {
+                    FacilityListScreen()
+                }
             }
         }
 
@@ -114,5 +149,15 @@ private fun BristolConnectApp() {
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun BackToHomeButton(onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.padding(8.dp)
+    ) {
+        Text("Back to Home")
     }
 }

@@ -30,7 +30,7 @@ Rather than requiring users to navigate several separate platforms, BristolConne
 ### 1. Local Services Finder
 
 **Developer:** Local Services Finder team member
-**Status:** Core functionality implemented and unit-tested
+**Status:** Implemented, unit-tested and integrated
 
 This module allows users to search for and explore local facilities in Bristol.
 
@@ -72,7 +72,7 @@ All module code lives in `com.example.britstolconnect.features.report`. The rest
 ### 3. Bin Collections and Recycling
 
 **Developer:** Moses
-**Status:** Implemented and unit-tested; awaiting integration (branch `feature/waste-disposal-finder`)
+**Status:** Implemented, unit-tested and integrated
 
 This module tells Bristol households which bins go out and when, reminds them the evening before, and helps them recycle correctly.
 
@@ -153,7 +153,7 @@ The tests previously passed in Android Studio. Further integration and user-inte
 4. Select a compatible Android emulator or connected Android device.
 5. Build and run the `app` configuration.
 
-During development, the application currently launches the Local Services Finder. A shared BristolConnect home screen will be introduced during integration.
+The application opens on a shared home screen that links to Bin Collections, the Local Services Finder and Community Reports.
 
 ## GitHub Collaboration
 
@@ -179,8 +179,8 @@ Pull requests will be used to review and combine completed work.
 - [x] Local Services Finder unit tests added
 - [x] Feature branch uploaded to GitHub
 - [x] Issue reporting module integrated
-- [ ] Waste disposal module integrated
-- [ ] Shared application navigation implemented
+- [x] Waste disposal module integrated
+- [x] Shared application navigation implemented
 - [ ] Combined application integration tested
 - [ ] Final application documentation completed
 
@@ -192,6 +192,6 @@ These features are not yet part of the completed implementation.
 
 ## Project Status
 
-**Active development — group integration pending.**
+**All three modules integrated; combined testing in progress.**
 
-The Local Services Finder has implemented core functionality. The remaining modules will be reviewed and integrated into the shared BristolConnect application as development progresses.
+Bin Collections, the Local Services Finder and Community Reports are all available from the shared home screen.
