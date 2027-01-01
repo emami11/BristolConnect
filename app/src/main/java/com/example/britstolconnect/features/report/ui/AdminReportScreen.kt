@@ -38,7 +38,7 @@ fun AdminReportScreen(
     val reports by reportViewModel.allReports.collectAsState()
 
     Scaffold(
-        topBar = { ReportTopBar(title = "Manage reports", onBack = onBack) }
+        topBar = { ReportTopBar(title = "Manage reports (demo)", onBack = onBack) }
     ) { innerPadding ->
         if (reports.isEmpty()) {
             EmptyMessage(
@@ -58,7 +58,7 @@ fun AdminReportScreen(
                 items(reports, key = { it.id }) { report ->
                     AdminReportCard(
                         report = report,
-                        onStatusChange = { reportViewModel.updateStatus(report.id, it.label) }
+                        onStatusChange = { reportViewModel.updateStatus(report, it) }
                     )
                 }
             }

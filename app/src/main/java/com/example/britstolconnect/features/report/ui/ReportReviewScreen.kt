@@ -1,6 +1,10 @@
 package com.example.britstolconnect.features.report.ui
 
+import android.Manifest
 import android.net.Uri
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,20 +20,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.britstolconnect.bins.reminders.hasNotificationPermission
 import com.example.britstolconnect.features.report.model.ReportCategory
 import com.example.britstolconnect.features.report.model.displayLocation
 import com.example.britstolconnect.features.report.model.reportReference
@@ -183,6 +196,38 @@ fun ReportSuccessScreen(reportId: Long, onViewReport: () -> Unit, onDone: () -> 
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+            UpdatesPrompt()
+        }
+    }
+}
+
+/** Offers notifications, but only on phones that need to ask and haven't been asked yet. */
+@Composable
+private fun UpdatesPrompt() {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(hasNotificationPermission(context)) }
+    var refused by rememberSaveable { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        allowed = granted
+        refused = !granted
+    }
+
+    when {
+        allowed -> Unit
+        refused -> Text(
+            text = "Notifications are off. You can turn them on in your phone's settings.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> TextButton(
+            onClick = { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        ) {
+            Icon(Icons.Filled.Notifications, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Notify me when the status changes")
         }
     }
 }

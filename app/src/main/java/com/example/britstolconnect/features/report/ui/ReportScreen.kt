@@ -21,8 +21,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,6 +33,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.britstolconnect.features.report.data.findAddress
+import com.example.britstolconnect.features.report.model.Coordinates
 import com.example.britstolconnect.features.report.model.FormErrors
 import com.example.britstolconnect.features.report.model.MAX_DESCRIPTION_LENGTH
 import com.example.britstolconnect.features.report.model.ReportCategory
@@ -48,7 +49,8 @@ fun ReportScreen(
         category: String,
         description: String,
         imageUri: Uri?,
-        location: String
+        location: String,
+        coordinates: Coordinates?
     ) -> Unit,
     onCancel: () -> Unit
 ) {
@@ -73,8 +75,9 @@ fun ReportScreen(
     // Location
     var useManualLocation by rememberSaveable { mutableStateOf(false) }
     var manualLocation by rememberSaveable { mutableStateOf("") }
-    var latitude by rememberSaveable { mutableStateOf<Double?>(null) }
-    var longitude by rememberSaveable { mutableStateOf<Double?>(null) }
+    var coordinates by rememberSaveable { mutableStateOf<Coordinates?>(null) }
+    var address by rememberSaveable { mutableStateOf<String?>(null) }
+    var showMap by rememberSaveable { mutableStateOf(false) }
     var locationError by remember { mutableStateOf<String?>(null) }
     var locationLoading by remember { mutableStateOf(false) }
 
@@ -85,13 +88,20 @@ fun ReportScreen(
     // Prevent an old GPS callback replacing a newer manual selection.
     var locationRequestId by remember { mutableIntStateOf(0) }
 
+    // Without internet there is no address, so fall back to the numbers.
+    // The app looks the address up again later.
     val enteredLocation = when {
         useManualLocation -> manualLocation.trim()
-        latitude != null && longitude != null -> "$latitude, $longitude"
-        else -> ""
+        else -> address ?: coordinates?.let { "${it.latitude}, ${it.longitude}" }.orEmpty()
     }
     val currentErrors = validateReport(selectedCategory, description, enteredLocation)
     val errors = if (showErrors) currentErrors else FormErrors()
+
+    // Look up the street address whenever a new spot is chosen.
+    LaunchedEffect(coordinates) {
+        val spot = coordinates
+        if (spot != null && address == null) address = findAddress(context, spot)
+    }
 
     // ------------------------------------------
     // Photo pickers
@@ -181,8 +191,8 @@ fun ReportScreen(
                 locationLoading = false
 
                 if (location != null) {
-                    latitude = location.latitude
-                    longitude = location.longitude
+                    address = null
+                    coordinates = Coordinates(location.latitude, location.longitude)
                     useManualLocation = false
                     locationError = null
                 } else {
@@ -257,9 +267,19 @@ fun ReportScreen(
         locationRequestId++
         locationLoading = false
         locationError = null
-        latitude = null
-        longitude = null
+        coordinates = null
+        address = null
         useManualLocation = true
+    }
+
+    fun pickOnMap(spot: Coordinates) {
+        locationRequestId++
+        locationLoading = false
+        locationError = null
+        useManualLocation = false
+        address = null
+        coordinates = spot
+        showMap = false
     }
 
     // ------------------------------------------
@@ -277,7 +297,7 @@ fun ReportScreen(
                     savePhotoPermanently(context, Uri.parse(it))
                 }
                 selectedImageUriString = savedPhoto?.toString()
-                onContinue(selectedCategory, description.trim(), savedPhoto, enteredLocation)
+                onContinue(selectedCategory, description.trim(), savedPhoto, enteredLocation, coordinates)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
@@ -322,6 +342,17 @@ fun ReportScreen(
     // Main screen
     // ------------------------------------------
 
+    val scrollState = rememberScrollState()
+
+    if (showMap) {
+        LocationPickerScreen(
+            start = coordinates,
+            onPick = ::pickOnMap,
+            onCancel = { showMap = false }
+        )
+        return
+    }
+
     Scaffold(
         modifier = Modifier.imePadding(),
         topBar = { ReportTopBar(title = "Report a problem", onBack = ::cancel) },
@@ -345,7 +376,7 @@ fun ReportScreen(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -383,11 +414,11 @@ fun ReportScreen(
                 SectionTitle("Where is it?")
                 TwoButtons(
                     firstText = "Use my location",
-                    firstIcon = Icons.Filled.LocationOn,
+                    firstIcon = ReportIcons.MyLocation,
                     onFirst = ::detectLocation,
-                    secondText = "Type it in",
-                    secondIcon = Icons.Filled.Edit,
-                    onSecond = ::enterLocationManually
+                    secondText = "Pick on map",
+                    secondIcon = Icons.Filled.Place,
+                    onSecond = { showMap = true }
                 )
                 when {
                     locationLoading -> {
@@ -414,6 +445,9 @@ fun ReportScreen(
                         Spacer(Modifier.width(8.dp))
                         LabelledText("Location found", displayLocation(enteredLocation))
                     }
+                }
+                if (!useManualLocation) {
+                    TextButton(onClick = ::enterLocationManually) { Text("Type an address instead") }
                 }
                 val message = locationError ?: errors.location
                 if (message != null && !locationLoading) ErrorText(message)

@@ -10,27 +10,39 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.example.britstolconnect.features.report.model.ProblemReport
 import com.example.britstolconnect.features.report.model.ReportCategory
 import com.example.britstolconnect.features.report.model.ReportStatus
+import com.example.britstolconnect.features.report.model.coordinates
 import com.example.britstolconnect.features.report.model.displayLocation
 import com.example.britstolconnect.features.report.model.reportReference
 import com.example.britstolconnect.features.report.viewmodel.ReportViewModel
@@ -49,10 +61,46 @@ fun ReportDetailScreen(
         reportViewModel.observeReport(reportId).map { DetailState(isLoading = false, report = it) }
     }.collectAsState(initial = DetailState(isLoading = true, report = null))
 
+    val report = state.report
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog && report != null) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete this report?") },
+            text = { Text("The report and its photo will be removed from this device. This can't be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        onBack()
+                        reportViewModel.deleteReport(report)
+                    }
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
     Scaffold(
-        topBar = { ReportTopBar(title = reportReference(reportId), onBack = onBack) }
+        topBar = {
+            ReportTopBar(
+                title = reportReference(reportId),
+                onBack = onBack,
+                actions = {
+                    if (report != null) {
+                        IconButton(onClick = { showDeleteDialog = true }) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Delete report")
+                        }
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
-        val report = state.report
         when {
             state.isLoading -> Box(
                 modifier = Modifier
@@ -78,6 +126,7 @@ fun ReportDetailScreen(
 @Composable
 private fun ReportDetails(report: ProblemReport, modifier: Modifier = Modifier) {
     val category = ReportCategory.fromLabel(report.category)
+    val uriHandler = LocalUriHandler.current
 
     Column(
         modifier = modifier
@@ -119,6 +168,20 @@ private fun ReportDetails(report: ProblemReport, modifier: Modifier = Modifier) 
             LabelledText("Description", report.description)
             HorizontalDivider()
             LabelledText("Location", displayLocation(report.location))
+            report.coordinates()?.let { spot ->
+                OutlinedButton(
+                    onClick = {
+                        uriHandler.openUri(
+                            "https://www.google.com/maps/search/?api=1&query=${spot.latitude},${spot.longitude}"
+                        )
+                    },
+                    shape = ControlShape
+                ) {
+                    Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Open in Google Maps")
+                }
+            }
             if (report.imagePath == null) {
                 HorizontalDivider()
                 LabelledText("Photo", "No photo added")

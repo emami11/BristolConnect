@@ -1,4 +1,3 @@
-
 package com.example.britstolconnect.features.report.data
 
 import androidx.room.Dao
@@ -24,9 +23,12 @@ interface ReportDao {
 
     // Update the status of an existing report
     @Query("UPDATE problem_reports SET status = :status WHERE id = :reportId")
-    suspend fun updateReportStatus(
-        reportId: Long,
-        status: String
-    )
-}
+    suspend fun updateReportStatus(reportId: Long, status: String)
 
+    // Replace GPS numbers with a street address once it has been looked up
+    @Query("UPDATE problem_reports SET location = :location WHERE id = :reportId")
+    suspend fun updateReportLocation(reportId: Long, location: String)
+
+    @Query("DELETE FROM problem_reports WHERE id = :reportId")
+    suspend fun deleteReport(reportId: Long)
+}
